@@ -52,10 +52,6 @@ nav.tabs a{color:var(--mut);text-decoration:none;font-size:11px;text-align:cente
 #lock input{width:100%;font-size:24px;text-align:center;letter-spacing:8px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin:14px 0}
 button{background:var(--teal);color:#04201b;border:0;border-radius:12px;padding:12px 18px;font-weight:800;font-size:15px;cursor:pointer;width:100%}
 .foot{color:var(--mut);font-size:12px;text-align:center;margin-top:26px}
-.vtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px;margin:4px 0 12px}
-.vtabs button{background:transparent;color:var(--mut);border-radius:10px;padding:10px 6px;font-size:15px;font-weight:800;width:auto}
-.vtabs button.on{background:var(--card2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.vtabs button.on.p{color:#c4b5fd}
-.banner.prac{background:linear-gradient(90deg,#2a1d4f,#1a1433);border:1px solid #4c3a8a}.tag.pp{background:#2a1d4f;color:#c4b5fd}
 </style></head><body>
 <div id="lock"><div class="box"><div class="logo" style="justify-content:center"><span class="dot"></span>Pulse Desk</div>
 <p class="muted">Enter your desk PIN (same PIN as your old desk). It never leaves this phone.</p>
@@ -69,9 +65,7 @@ button{background:var(--teal);color:#04201b;border:0;border-radius:12px;padding:
   <span id="mode" class="mode">PRACTICE MODE</span>
   <div class="clock"><b id="clk">--:--:--</b><small>Sri Lanka time (UTC+5:30)</small></div></div>
  <div class="pills"><span class="pill" id="pPx"><i></i>Prices: connecting</span><span class="pill" id="pD"><i></i>Desk data: –</span><span class="pill" id="pBn"><i></i>Binance: –</span><span class="pill" id="pW"><i></i>Watcher: –</span><span class="pill" id="pS"><i></i>Last AI check: –</span><span class="pill ok" id="pN"><i></i>Next AI scan: –</span></div>
- <div class="vtabs" role="tablist"><button id="tabM" class="on" role="tab">💰 Main (real)</button><button id="tabP" class="p" role="tab">🧪 Practice (paper)</button></div>
- <div id="stall"></div>
- <div id="vMain"><div id="trendBanner"></div><div id="newsBanner"></div>
+ <div id="stall"></div><div id="trendBanner"></div><div id="newsBanner"></div>
 
  <div class="grid hero" id="top">
   <div class="card"><div class="label">💰 My Binance futures balance</div><div class="big" id="bal">–</div>
@@ -93,31 +87,9 @@ button{background:var(--teal);color:#04201b;border:0;border-radius:12px;padding:
  </div>
  <div class="grid two"><div><h2 id="news">📅 News &amp; no-trade times</h2><div class="card news" id="newsList"></div></div>
   <div><h2 id="prices">⚡ Live prices</h2><div class="prices" id="pxGrid"></div></div></div>
- </div>
- <div id="vPrac" style="display:none">
-  <div class="banner prac">🧪<div>Practice only, no real money<small>Paper trades with live Binance prices. These ideas go against the BTC trend, so the main desk does not take them. Nothing here is ever sent to Binance.</small></div></div>
-  <div id="pMsg"></div>
-  <div class="grid hero" id="ptop">
-   <div class="card"><div class="label">🧪 Practice balance (paper)</div><div class="big" id="pbal">–</div>
-    <div class="row"><span class="label">Open profit (live)</span><span class="mid" id="pupnl">–</span></div>
-    <div class="kv"><div><span class="label">Free</span><b id="pfree">–</b></div><div><span class="label">Today</span><b id="ptoday">–</b></div><div><span class="label">Since start</span><b id="ptot">–</b></div></div>
-    <div class="legend" id="pday" style="margin-top:8px"></div></div>
-   <div class="card"><div class="row"><div class="label">🎯 Practice slots</div><span class="sp"></span><b id="pslotTxt">–</b></div><div class="cnt"><span id="prunCnt" style="color:var(--up)">–</span><span id="pslotCnt">–</span></div>
-    <div class="slots" id="pslots"></div><div class="legend"><span style="color:var(--blue)">■</span> waiting idea · <span style="color:var(--amb)">■</span> triggered, waiting · <span style="color:var(--up)">■</span> running · ▢ free</div>
-    <div class="legend" id="prules" style="margin-top:8px"></div></div>
-   <div class="card"><div class="label">📊 Practice results (wins and losses)</div><div class="kv" id="pstats"></div><div class="legend" id="pnote" style="margin-top:8px"></div></div>
-  </div>
-  <h2 id="pideas">💡 Practice ideas <span class="n" id="pnI">0</span></h2><div id="pideaList" class="grid"></div>
-  <h2 id="prunning">🏃 Practice trades running <span class="n" id="pnR">0</span></h2><div id="prunList" class="grid two"></div>
-  <div class="grid two" style="margin-top:0">
-   <div><h2 id="phistory">📜 Practice history</h2><div class="card"><div class="list" id="phist"></div></div></div>
-   <div><h2 id="palerts">🔔 Practice alerts <span class="muted" style="text-transform:none;letter-spacing:0">(last 2 days)</span></h2><div class="card" id="palertList"></div></div>
-  </div>
- </div>
  <div class="foot">Ideas are not guarantees. Prices move fast. This page only shows information; it can't place or close trades.<br>Data is encrypted with your PIN. Live prices come straight from Binance. Balance, trades and orders come from your Binance live account stream; the desk data refreshes about once a minute. No AI tokens are used to update this page.</div>
 </div>
-<nav class="tabs" id="navM"><a href="#top"><span>💰</span>Balance</a><a href="#ideas"><span>💡</span>Ideas</a><a href="#running"><span>🏃</span>Running</a><a href="#history"><span>📜</span>History</a><a href="#news"><span>📅</span>News</a><a href="#prices"><span>⚡</span>Prices</a></nav>
-<nav class="tabs" id="navP" style="display:none"><a href="#ptop"><span>🧪</span>Balance</a><a href="#pideas"><span>💡</span>Ideas</a><a href="#prunning"><span>🏃</span>Running</a><a href="#phistory"><span>📜</span>History</a><a href="#palerts"><span>🔔</span>Alerts</a></nav>
+<nav class="tabs"><a href="#top"><span>💰</span>Balance</a><a href="#ideas"><span>💡</span>Ideas</a><a href="#running"><span>🏃</span>Running</a><a href="#history"><span>📜</span>History</a><a href="#news"><span>📅</span>News</a><a href="#prices"><span>⚡</span>Prices</a></nav>
 <script>
 const REPO="bm26200967/gtb-desk", API="https://api.github.com/repos/"+REPO+"/contents/pulse.enc.json?ref=pulse-data", RAW="https://raw.githubusercontent.com/"+REPO+"/pulse-data/pulse.enc.json";
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -166,7 +138,7 @@ setInterval(poll,60e3);
 /* ---------- live prices (Binance websocket, public, no key) */
 let ws=null, subs=[];
 function wantSyms(){const s=new Set((D&&D.watchlist)||["BTCUSDT","ETHUSDT","SOLUSDT","BNBUSDT","XRPUSDT","DOGEUSDT","ZECUSDT"]);
- if(D){(D.ideas||[]).forEach(i=>s.add(i.symbol));if(D.lastScan&&D.lastScan.watch&&D.lastScan.watch.symbol)s.add(D.lastScan.watch.symbol);((D.binance||{}).positions||[]).forEach(p=>s.add(p.symbol));((D.practice||{}).ideas||[]).forEach(i=>s.add(i.symbol))}return[...s]}
+ if(D){(D.ideas||[]).forEach(i=>s.add(i.symbol));if(D.lastScan&&D.lastScan.watch&&D.lastScan.watch.symbol)s.add(D.lastScan.watch.symbol);((D.binance||{}).positions||[]).forEach(p=>s.add(p.symbol))}return[...s]}
 function connect(){const syms=wantSyms();subs=syms.join();const st=syms.flatMap(x=>[x.toLowerCase()+"@miniTicker",x.toLowerCase()+"@markPrice@1s"]).join("/");
  try{ws&&ws.close()}catch(e){};ws=new WebSocket("wss://fstream.binance.com/market/stream?streams="+st);
  ws.onmessage=ev=>{const m=JSON.parse(ev.data).data;if(!m)return;pxAt=Date.now();if(m.e=="24hrMiniTicker"){const o=PX[m.s];PX[m.s]=+m.c;CH[m.s]=(+m.c-+m.o)/+m.o*100;tick(m.s,o)}else if(m.e=="markPriceUpdate"){MK[m.s]=+m.p;if(!PX[m.s])PX[m.s]=+m.p;live()}};
@@ -224,7 +196,7 @@ function render(){if(!D)return;const b=D.binance||{},inc=D.income||{};
  const wIsIdea=W&&ideas.some(i=>i.symbol==W.symbol&&i.side==W.side);
  $("best").innerHTML=(W&&!wIsIdea)?watchCard(D.lastScan):ideas.length?bestMini(ideas[0]):`<div class="empty">${D.lastScan?esc(D.lastScan.verdict||"No trade at the last check — wait."):"Waiting for the first AI check…"}${D.lastScan&&D.lastScan.market_note?`<br><small>${esc(D.lastScan.market_note)}</small>`:""}</div>`;
  $("ideaList").innerHTML=ideas.length?ideas.map((i,k)=>ideaCard(i,k==0)).join(""):'<div class="card empty">No waiting ideas right now.</div>';
- runs();orders();hist(inc);alerts();news();trendBanner();try{prac()}catch(e){console.log(e)}prices();live();pills()}
+ runs();orders();hist(inc);alerts();news();trendBanner();prices();live();pills()}
 function watchCard(ls){const w=ls.watch,sh=w.side=="SHORT";
  return `<div class="row" style="margin-top:8px"><span class="chip" style="color:var(--amb);border-color:#78350f;background:#2d2307">👀 Best idea at this check · watch only, no order</span><span class="label">${w.grade&&!/none/i.test(w.grade)?"Grade "+esc(w.grade):"Grade: none"} · orders only for grade A, B or C with enough R:R</span></div>
  <div class="row" style="margin-top:8px"><div class="grade g${/^[ABC]/.test(w.grade||"")?esc(w.grade[0]):"C"}" style="font-size:13px">${w.grade&&!/none/i.test(w.grade)?esc(w.grade):"—"}</div><div><div class="mid">${esc(w.symbol)}${gb(w.grade,w.net_rr)}</div>${w.side?sideChip(w.side):""}</div><span class="sp"></span><div style="text-align:right"><div class="label">now</div><b data-px="${esc(w.symbol)}">${pfmt(PX[w.symbol])}</b></div></div>
@@ -268,7 +240,7 @@ function live(){if(!D)return;const L=runList();let tot=0,have=0;L.forEach((t,k)=
   if(t.sl&&t.tp&&$("rm"+k)){const lo=Math.min(t.sl,t.tp),hi=Math.max(t.sl,t.tp),f=x=>{let v=(x-lo)/(hi-lo);if(t.side=="SHORT")v=1-v;return Math.max(0,Math.min(1,v))*100+"%"};
    $("rm"+k).style.left=f(m);$("re"+k).style.left=f(t.entry)}});
  document.querySelectorAll("[data-px]").forEach(e=>e.textContent=pfmt(PX[e.dataset.px]));
- const b=D.binance||{};const u=have?tot:b.upnl;$("upnl").textContent=usd(u,1);$("upnl").className="mid "+cls(u);if(b.wallet!=null&&have)$("bal").textContent=usd(b.wallet);try{pLive()}catch(e){}}
+ const b=D.binance||{};const u=have?tot:b.upnl;$("upnl").textContent=usd(u,1);$("upnl").className="mid "+cls(u);if(b.wallet!=null&&have)$("bal").textContent=usd(b.wallet)}
 function orders(){const o=((D.binance||{}).orders||[]);$("ordersBox").innerHTML=o.length?`<div class="card" style="margin-top:12px"><div class="label">⏳ Waiting orders on Binance</div><div class="list">${o.map(x=>`<div class="it"><b>${esc(x.symbol)}</b><span class="tag">${esc(x.type)}</span><span class="${x.side=="BUY"?"up":"dn"}">${x.side}</span><span>${pfmt(x.price)}</span><span class="sp"></span><span class="label">${hm(x.time)}</span></div>`).join("")}</div></div>`:""}
 const hTxt={closed:"Closed",removed:"Removed",invalid:"Not valid",expired:"Expired",replaced:"Replaced",too_late:"Too late",skipped:"Skipped",rejected:"Not added",error:"Error"};
 function hist(inc){$("stats").innerHTML=`<div><span class="label">30 days</span><b class="${cls(inc.d30)}">${usd(inc.d30,1)}</b></div><div><span class="label">Wins / losses</span><b>${inc.wins??"–"} / ${inc.losses??"–"}</b></div><div><span class="label">Fees (35 d)</span><b>${usd(inc.fees35)}</b></div>`+(D.results&&D.results.line?`<div style="grid-column:1/-1"><span class="label">📊 ${esc(D.results.line)}</span></div>`:"");
@@ -278,46 +250,6 @@ function hist(inc){$("stats").innerHTML=`<div><span class="label">30 days</span>
 const aIc={confirm:"🔎",armed:"⏳",disarmed:"🗑️",new:"💡",entry:"🚀",move:"🛡️",closed:"🏁",invalid:"❌",expired:"⌛",replaced:"🔁",removed:"🗑️",too_late:"🐢",skip:"⏭️",news:"📅",close:"⚠️",error:"⛔",skipped:"⏭️",rejected:"⏭️"};
 function alerts(){const a=(D.alerts||[]).filter(x=>Date.now()-new Date(x.at)<48*3600e3);$("alertList").innerHTML=a.length?a.slice(0,20).map(x=>`<div class="al"><span class="w">${hm(x.at)}<br>${dayl(x.at).split(" ").slice(0,1)}</span><span>${aIc[x.kind]||"•"} ${esc(x.text)}</span></div>`).join(""):'<div class="empty">No alerts in the last 2 days.</div>'}
 
-
-/* ---------- PRACTICE (paper) tab - 29 Nov 2026 (Rasni t194u). Paper only: this page can't place orders anyway. */
-let VIEW=localStorage.getItem("pulseView")=="p"||location.hash=="#practice"?"p":"m";
-function setView(v){VIEW=v;localStorage.setItem("pulseView",v);const p=v=="p";$("vMain").style.display=p?"none":"";$("vPrac").style.display=p?"":"none";
- $("tabM").classList.toggle("on",!p);$("tabP").classList.toggle("on",p);$("navM").style.display=p?"none":"";$("navP").style.display=p?"":"none";window.scrollTo(0,0)}
-$("tabM").onclick=()=>setView("m");$("tabP").onclick=()=>setView("p");setView(VIEW);
-const pRunning=()=>((D&&D.practice&&D.practice.ideas)||[]).filter(i=>i.status=="running");
-function pList(){return pRunning().map(i=>({real:0,paper:1,symbol:i.symbol,side:i.side,entry:i.fillPrice,qty:+i.qty,sl:i.slNow,tp:i.tp,since:i.openedAt,be:i.beMoved,margin:+i.margin||0,fee:+i.entryFee||0,grade:i.grade,rr:i.net_rr,inv:i.invalidated,fill:i.fillPrice,itp:i.tp,osl:i.sl,stg:i.beStage!=null?i.beStage:(i.beMoved?1:0),ts:i.time_stop,tsh:i.time_stop_hours}))}
-function prac(){const P=D.practice;if(!P||P.error||P.enabled===false){$("pMsg").innerHTML=`<div class="banner amb">⏸️<div>Practice desk is off<small>${P&&P.error?esc(P.error):"Turn it on with practice.enabled = true in the desk settings."}</small></div></div>`;if(!P||P.error)return}else $("pMsg").innerHTML="";
- const a=P.account||{},R=P.rules||{},st=P.stats||{},ds=P.dailyStop;
- $("pfree").textContent=usd(a.free);$("ptot").textContent=usd(a.realized,1);$("ptot").className=cls(a.realized);
- $("pday").innerHTML=(ds?`⛔ <b>Daily loss stop hit</b> (${usd(ds.pnl,1)}). No new practice trades until midnight Sri Lanka time; running ones keep their stop and target.`:`Started with ${usd(P.start)}${P.since?" on "+dayl(P.since):""}. Daily loss stop: −${R.daily_stop_usdt} USDT (open trades count).`)
-  +((P.lastImport&&P.lastImport.at)?`<br>Last check ${hm(P.lastImport.at)}: ${P.lastImport.added?"added "+esc(P.lastImport.added.replace("USDT",""))+" "+esc(P.lastImport.side||""):esc(P.lastImport.note||"no new practice idea")}`:"");
- const oi=P.ideas||[],rI=oi.filter(i=>i.status=="running"),wI=oi.filter(i=>i.status!="running").sort((x,y)=>(y.status=="run_wait")-(x.status=="run_wait")||rk(y)-rk(x)),mx=R.max_slots||12,mR=R.max_running||4;
- $("pslotTxt").textContent=oi.length+" / "+mx+(oi.length>=mx?" · FULL":"");$("prunCnt").textContent=`▶ ${rI.length}/${mR} running`+(rI.length>=mR?" · MAX":"");$("pslotCnt").textContent=`${oi.length}/${mx} slots`;
- const sb=i=>i?`<b style="font-size:11px">${esc(i.symbol.replace("USDT",""))} ${i.side=="LONG"?"▲":"▼"}</b><small>${esc(i.grade)} · 1:${esc(i.net_rr)}</small>`:"";
- let h="";for(let k=0;k<mx;k++)h+=k<rI.length?`<div class="slot run">${sb(rI[k])}</div>`:k<oi.length?`<div class="slot ${wI[k-rI.length].status=="run_wait"?"wait":"idea"}">${sb(wI[k-rI.length])}</div>`:'<div class="slot">free</div>';$("pslots").innerHTML=h;
- const rg=P.regime;$("prules").textContent=`Only ideas that go against the BTC trend${rg=="downtrend"?" (now: LONG ideas, BTC is falling)":rg=="uptrend"?" (now: SHORT ideas, BTC is rising strongly)":""}, grade A, B or C. Same rules as the main desk: ${R.margin_usdt} USDT × ${R.leverage} per trade, at most ${mR} running and ${R.max_same_side} in the same direction, one new idea per check, enter at market only after the trigger candle closes. Fees and slippage are counted.`;
- const wr=st.winRate!=null?st.winRate+"%":"–";
- $("pstats").innerHTML=`<div><span class="label">Closed trades</span><b>${st.closed||0}</b></div><div><span class="label">Wins / losses</span><b><span class="up">${st.wins||0}</span> / <span class="dn">${st.losses||0}</span></b></div><div><span class="label">Win rate</span><b>${wr}</b></div>`
-  +`<div><span class="label">Total</span><b class="${cls(st.pnl)}">${usd(st.pnl,1)}</b></div><div><span class="label">Avg win</span><b class="up">${st.avgWin!=null?usd(st.avgWin,1):"–"}</b></div><div><span class="label">Avg loss</span><b class="dn">${st.avgLoss!=null?usd(st.avgLoss,1):"–"}</b></div>`;
- const bg=st.byGrade||{};$("pnote").textContent=Object.keys(bg).length?"By grade: "+Object.keys(bg).map(g=>`${g} ${bg[g].wins}/${bg[g].n} won (${bg[g].pnl>0?"+":""}${(+bg[g].pnl).toFixed(2)})`).join(" · "):"Results appear here after the first practice trade closes.";
- $("pnI").textContent=wI.length;$("pideaList").innerHTML=wI.length?wI.map(i=>ideaCard(i,false)).join(""):'<div class="card empty">No practice ideas waiting. Each hourly check can add one counter-trend idea.</div>';
- const L=pList();$("pnR").textContent=L.length;
- $("prunList").innerHTML=L.length?L.map((t,k)=>`<div class="card"><div class="row"><div><div class="mid">${esc(t.symbol.replace("USDT",""))} <span class="muted" style="font-size:13px">USDT</span> ${gb(t.grade,t.rr)} <span class="tag pp">PAPER</span></div>${sideChip(t.side)}</div><span class="sp"></span><div style="text-align:right"><div class="big" id="pp${k}">–</div><div class="label" id="pq${k}"></div></div></div>
-  <div class="kv"><div><span class="label">Entry</span><b>${pfmt(t.entry)}</b></div><div><span class="label">Now (Mark)</span><b id="pn${k}">–</b></div><div><span class="label">Since</span><b>${t.since?hm(t.since):"–"}</b></div></div>
-  <div class="kv" style="grid-template-columns:1fr 1fr"><div><span class="label">🎯 Take profit</span><b class="up">${pfmt(t.tp)}</b></div><div><span class="label">🛑 Stop loss (Mark)</span><b class="dn">${pfmt(t.sl)}</b></div></div>
-  <div class="bar"><div class="e" id="pe${k}"></div><div class="m" id="pm${k}"></div></div><div class="barl"><span>🛑 ${pfmt(t.sl)}</span><span>entry ${pfmt(t.entry)}</span><span>🎯 ${pfmt(t.tp)}</span></div>
-  <div class="todo" style="${t.inv?"background:#2d2307;color:#fde68a":""}">${t.inv?`⏰ <b>Time stop reached</b>: ${t.inv.action=="tp_be"?"take profit moved to breakeven":"stop moved to breakeven"}.`:t.be?"🛡️ Paper stop moved up. Just watch.":"🧪 Paper trade: the desk checks the stop and target on the mark price every few seconds. Not on Binance."}${plan(t)}</div></div>`).join(""):'<div class="card empty">No practice trades running.</div>';
- const hh=(P.history||[]).filter(i=>i.status!="rejected"||i.source).slice(0,25);
- $("phist").innerHTML=hh.length?hh.map(i=>`<div class="it"><b>${esc(i.symbol.replace("USDT",""))}</b><span class="chip ${i.side=="LONG"?"long":"short"}" style="font-size:10px">${i.side}</span><span class="tag pp">${esc(hTxt[i.status]||i.status)}</span><span class="label" style="flex:1">${esc(i.reason||"")}</span>${i.pnl!=null?`<b class="${cls(i.pnl)}">${usd(i.pnl,1)}</b>`:""}<span class="label">${hm(i.closedAt)}</span></div>`).join(""):'<div class="empty">No practice history yet.</div>';
- const al=(P.alerts||[]).filter(x=>Date.now()-new Date(x.at)<48*3600e3);
- $("palertList").innerHTML=al.length?al.slice(0,20).map(x=>`<div class="al"><span class="w">${hm(x.at)}<br>${dayl(x.at).split(" ").slice(0,1)}</span><span>${aIc[x.kind]||"•"} ${esc(String(x.text).replace(/^PRACTICE: /,""))}</span></div>`).join(""):'<div class="empty">No practice alerts in the last 2 days.</div>';
- pLive()}
-function pLive(){const P=D&&D.practice;if(!P||!P.account)return;const a=P.account;let up=0;pList().forEach((t,k)=>{const m=MK[t.symbol]||PX[t.symbol];if(!m)return;const pnl=(m-t.entry)*t.qty*(t.side=="LONG"?1:-1);up+=pnl;
-  const e=$("pp"+k);if(!e)return;e.textContent=usd(pnl,1);e.className="big "+cls(pnl);$("pq"+k).textContent=t.margin?((pnl/t.margin*100>0?"+":"")+(pnl/t.margin*100).toFixed(1)+"% of margin"):"";$("pn"+k).textContent=pfmt(m);
-  if(t.sl&&t.tp&&$("pm"+k)){const lo=Math.min(t.sl,t.tp),hi=Math.max(t.sl,t.tp),f=x=>{let v=(x-lo)/(hi-lo);if(t.side=="SHORT")v=1-v;return Math.max(0,Math.min(1,v))*100+"%"};$("pm"+k).style.left=f(m);$("pe"+k).style.left=f(t.entry)}});
- const fees=pList().reduce((x,t)=>x+t.fee,0);
- $("pbal").textContent=usd(a.wallet+up);$("pupnl").textContent=usd(up,1);$("pupnl").className="mid "+cls(up);
- const td=(+a.todayClosed||0)+up-fees;$("ptoday").textContent=usd(td,1);$("ptoday").className=cls(td)}
 function trendBanner(){const tr=D.trend||{},on=!!tr.enabled,el=$("trendBanner");if(!el)return;
   if(!on){el.innerHTML=`<div class="banner ok">📈<div>Trend filters off<small>Previous rules are in effect (resting entries as before). Set trend_filters to true to turn the new rules back on.</small></div></div>`;return;}
   const rg=tr.regime||"unknown",p=tr.pause,i4=tr.info_4h||{};
