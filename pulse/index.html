@@ -249,10 +249,10 @@ function alerts(){const a=(D.alerts||[]).filter(x=>Date.now()-new Date(x.at)<48*
 function trendBanner(){const tr=D.trend||{},on=!!tr.enabled,el=$("trendBanner");if(!el)return;
   if(!on){el.innerHTML=`<div class="banner ok">📈<div>Trend filters off<small>Previous rules are in effect (resting entries as before). Set trend_filters to true to turn the new rules back on.</small></div></div>`;return;}
   const rg=tr.regime||"unknown",p=tr.pause,i4=tr.info_4h||{};
-  const lab={downtrend:"BTC downtrend — no new longs",uptrend:"BTC strong uptrend — no new shorts",sideways:"BTC sideways — both sides, only grade B or score 65+",unknown:"BTC trend not checked right now"}[rg]||rg;
+  const lab={downtrend:"BTC downtrend — no new longs, except Grade A with candle confirmation",uptrend:"BTC strong uptrend — no new shorts, except Grade A with candle confirmation",sideways:"BTC sideways — both sides, only grade B or score 65+",unknown:"BTC trend not checked right now"}[rg]||rg;
   const det=[tr.tf_4h&&("4h "+tr.tf_4h),tr.tf_1d&&("1d "+tr.tf_1d),i4.close&&("BTC "+(+i4.close).toFixed(0))].filter(Boolean).join(" · ");
   if(p){el.innerHTML=`<div class="banner red">⛔<div>${esc(lab)} · crash pause until ${hm(p.until)}<small>BTC 15m high-low was ${esc(String(p.pct))}% (limit 1.5%). No new entries. Open trades are not touched.</small></div></div>`;}
-  else if(rg=="downtrend"||rg=="uptrend")el.innerHTML=`<div class="banner amb">📉<div>${esc(lab)}<small>${esc(det)}. Waiting ideas against this trend are cancelled. Confirmation first: market entry after the confirming close. Open trades are not touched.</small></div></div>`;
+  else if(rg=="downtrend"||rg=="uptrend")el.innerHTML=`<div class="banner amb">📉<div>${esc(lab)}<small>${esc(det)}. Grade B/C ideas against this trend are cancelled. A Grade A counter-trend is allowed only with candle confirmation (no resting entry), and not during a crash pause. Open trades are not touched.</small></div></div>`;
   else if(rg=="sideways")el.innerHTML=`<div class="banner amb">📊<div>${esc(lab)}<small>${esc(det)}. Chase rule: no long after a +6% day or 4h RSI above 70; no short after a -6% day or 4h RSI below 30.</small></div></div>`;
   else el.innerHTML=`<div class="banner amb">📈<div>${esc(lab)}<small>${esc(tr.text||det||"The desk will try again shortly.")}</small></div></div>`;}
 
