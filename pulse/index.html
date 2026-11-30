@@ -79,11 +79,12 @@ button{background:var(--teal);color:#04201b;border:0;border-radius:12px;padding:
  <div class="grid hero" id="top">
   <div class="card"><div class="label">💰 My Binance futures balance</div><div class="big" id="bal">–</div>
    <div class="row"><span class="label">Open profit (live)</span><span class="mid" id="upnl">–</span></div>
-   <div class="kv"><div><span class="label">Free</span><b id="avail">–</b></div><div><span class="label">Today</span><b id="today">–</b></div><div><span class="label">7 days</span><b id="d7">–</b></div></div></div>
+   <div class="kv"><div><span class="label">Free</span><b id="avail">–</b></div><div><span class="label">Today</span><b id="today">–</b></div><div><span class="label">7 days</span><b id="d7">–</b></div></div>
+   <div class="legend" id="xfer" style="margin-top:8px"></div></div>
   <div class="card"><div class="row"><div class="label">🎯 Slots (ideas + running)</div><span class="sp"></span><b id="slotTxt">–</b></div><div class="cnt"><span id="runCnt" style="color:var(--up)">–</span><span id="slotCnt">–</span></div>
    <div class="slots" id="slots"></div><div class="legend"><span style="color:var(--blue)">■</span> waiting idea · <span style="color:var(--amb)">■</span> triggered, waiting (4 running max) · <span style="color:var(--up)">■</span> running · ▢ free</div>
    <div class="legend" id="rules" style="margin-top:8px"></div>
-   <div class="side" style="margin-top:10px"><div class="row"><b>🕐 Full AI scan every hour</b><span class="sp"></span><b id="nextScan" style="color:var(--teal)">–</b></div><div class="legend" id="sched" style="margin-top:4px"></div></div></div>
+   <div class="side" style="margin-top:10px"><div class="row"><b>🕐 Full AI scan every 1.5 hours</b><span class="sp"></span><b id="nextScan" style="color:var(--teal)">–</b></div><div class="legend" id="sched" style="margin-top:4px"></div></div></div>
   <div class="card" id="bestCard"><div class="label">⭐ Best idea from the last check</div><div id="best" class="empty">Waiting for the first AI check…</div></div>
  </div>
 
@@ -141,10 +142,11 @@ const left=s=>{const ms=new Date(s)-Date.now();if(ms<=0)return"ended";const h=Ma
 setInterval(()=>{$("clk").textContent=tfmt(new Date(),{hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true});pills()},1000);
 
 
-/* ---------- AI scan schedule: every hour on the hour, Sri Lanka time (24 a day; from 27 Nov 5:23 PM) */
+/* ---------- AI scan schedule: every 1.5 hours, Sri Lanka time: 12:00 AM, 1:30 AM, 3:00 AM ... 10:30 PM (16 a day; from 30 Nov 2026, Rasni t211u) */
 function colomboMin(d){const t=tfmt(d,{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).split(":").map(Number);return (t[0]%24)*60+t[1]+t[2]/60}
-function nextScan(){const now=new Date(),m=colomboMin(now);const n=Math.floor(m/60+1e-9)*60+60;return new Date(now.getTime()+(n-m)*60e3)}
-const SCHED=Array.from({length:24},(_,k)=>{const h=k,mi=0;return ((h%12)||12)+":"+String(mi).padStart(2,"0")+(h<12?" AM":" PM")});
+const SCAN_MIN=90;
+function nextScan(){const now=new Date(),m=colomboMin(now);const n=Math.floor(m/SCAN_MIN+1e-9)*SCAN_MIN+SCAN_MIN;return new Date(now.getTime()+(n-m)*60e3)}
+const SCHED=Array.from({length:1440/SCAN_MIN},(_,k)=>{const h=Math.floor(k*SCAN_MIN/60),mi=k*SCAN_MIN%60;return ((h%12)||12)+":"+String(mi).padStart(2,"0")+(h<12?" AM":" PM")});
 const lbl12=d=>{const t=tfmt(d,{hour:"2-digit",minute:"2-digit",hour12:false}).split(":").map(Number);const h=t[0]%24;return ((h%12)||12)+":"+String(Math.round(t[1]/30)*30%60).padStart(2,"0")+(h<12?" AM":" PM")};
 function sched(){const n=nextScan(),ms=n-Date.now(),mm=Math.floor(ms/60e3),ss=Math.floor(ms%60e3/1000),lbl=lbl12(n);
  const cd=mm>=60?Math.floor(mm/60)+"h "+(mm%60)+"m":mm+"m "+String(ss).padStart(2,"0")+"s";
@@ -152,7 +154,7 @@ function sched(){const n=nextScan(),ms=n-Date.now(),mm=Math.floor(ms/60e3),ss=Ma
  if(run&&rA<55*60e3){const t="AI scan running since "+hm(run.startedAt)+" ("+Math.floor(rA/60e3)+" min)";$("nextScan").textContent=t;$("nextScan").style.color="var(--amb)";pill("pN","warn",t)}
  else if(run){const t="Last AI scan did not finish (started "+hm(run.startedAt)+") · next "+lbl+" (in "+cd+")";$("nextScan").textContent=t;$("nextScan").style.color="var(--dn)";pill("pN","bad",t)}
  else{$("nextScan").textContent="Next: "+lbl+" · in "+cd;$("nextScan").style.color="var(--teal)";pill("pN","ok","Next AI scan "+lbl+" (in "+cd+")")}
- $("sched").innerHTML="Every hour on the hour: "+SCHED.map(s=>s==lbl?`<b style="color:var(--teal)">${s}</b>`:s).join(" · ")+"<br>Scans can start up to ~10 min after the hour. Between scans the free live watcher checks your ideas and trades every second."}
+ $("sched").innerHTML="Every 1.5 hours (Sri Lanka time): "+SCHED.map(s=>s==lbl?`<b style="color:var(--teal)">${s}</b>`:s).join(" · ")+"<br>Scans can start up to ~10 min after these times. Between scans the free live watcher checks your ideas and trades every second."}
 setInterval(sched,1000);
 
 /* ---------- PIN + decrypt (PBKDF2-SHA256 + AES-256-GCM, same as publisher) */
@@ -199,6 +201,7 @@ const sideChip=s=>s=="LONG"?'<span class="chip long">LONG · wins if price goes 
 const opTxt={close_above:"closes above",close_below:"closes below",high_above:"goes above",low_below:"goes below"};
 const pauseHH=()=>{const u=((D.trend||{}).pause||{}).until||"";return u.length>=16?u.slice(11,16):""};
 const stOf=i=>{const a=i.armed||{},until=pauseHH(),waiting=["watching","news_wait","run_wait"].includes(i.status);
+ if(i.retest&&waiting)return a.state=="armed"?"🔁 Missed trigger · retest limit waiting on Binance at "+a.entryPx+" (stop + target set)":"🔁 Missed trigger · retest limit at "+pfmt(i.entry)+" not placed yet"+(i.armNote&&i.armNote.why?" ("+i.armNote.why+")":"");
  if(until&&waiting)return "waiting, crash pause until "+until;
  if(a.state=="armed"&&waiting)return "⏳ Entry order waiting on Binance ("+(a.kind=="LIMIT"?"limit":"stop")+" "+(i.side=="LONG"?"buy":"sell")+" at "+a.entryPx+"; stop + target already set)";return (i.status=="run_wait"&&i.waitReason?"Triggered · "+i.waitReason:stTxt[i.status])};
 const stTxt={watching:"Waiting for trigger",news_wait:"Triggered, waiting for news time to end",run_wait:"Triggered · waiting: 4 running trades max",entering:"Opening on Binance…",running:"Running"};
@@ -213,6 +216,7 @@ function ideaCard(i,best){const g=i.grade||"C";
   <div class="label" style="margin-top:10px">How it starts (all steps, in order):</div>${stepsHtml(i)}
   <div class="kv"><div><span class="label">Entry</span><b>${pfmt(i.entry)}</b></div><div><span class="label">🎯 Target</span><b class="up">${pfmt(i.tp)}</b></div><div><span class="label">🛑 Stop (Mark)</span><b class="dn">${pfmt(i.sl)}</b></div></div>
   ${i.armed&&i.armed.state=="armed"?`<div class="todo warn">⏳ Entry order waiting on Binance: ${i.armed.kind=="LIMIT"?"LIMIT "+(i.side=="LONG"?"BUY":"SELL")+" at "+esc(i.armed.entryPx):"STOP-MARKET "+(i.side=="LONG"?"BUY":"SELL")+" when the mark price reaches "+esc(i.armed.entryPx)} (${esc(i.armed.qty)} coins). Stop ${esc(i.armed.sl)} and target ${esc(i.armed.tp)} are already on Binance${i.armed.kind=="STOP"?", plus a "+esc(i.armed.cb)+"% safety-net trailing stop that starts at the entry":""}, so Binance enters and protects the trade even if the desk's computer is paused. Binance cancels it by itself at ${hm(new Date(i.armed.gtd).toISOString())}.<br><small>${esc(i.armed.simplified||"")}</small></div>`:""}
+  ${i.retest&&["watching","news_wait","run_wait"].includes(i.status)?`<div class="todo warn">🔁 Missed trigger (confirmed ${esc(i.retest.trigAt||"")}), but the price ran ${esc(i.retest.slip)}% past the entry before the desk could enter. A LIMIT ${i.side=="LONG"?"BUY":"SELL"} waits at the planned entry ${pfmt(i.entry)} (same stop and target, so the same R:R). It is cancelled if the price reaches ${pfmt(i.retest.beLvl)} (the breakeven-move point) or the target first.</div>`:""}
   ${i.why?`<div class="todo" style="background:var(--card2);color:var(--ink)">💬 ${esc(i.why)}</div>`:""}`;
  const side=`<div class="side"><div class="l"><span>Status</span><b>${esc(stOf(i)||i.status)}</b></div><div class="l"><span>Grade</span><b>${g}${i.score?" · "+i.score+"/100":""}</b></div>
   <div class="l"><span>Net R:R after fees</span><b>1 : ${i.net_rr}</b></div><div class="l"><span>Valid until</span><b>${dayl(i.valid_until)} ${hm(i.valid_until)}<br><small class="muted">${left(i.valid_until)}</small></b></div>
@@ -223,6 +227,7 @@ function render(){if(!D)return;const b=D.binance||{},inc=D.income||{};
  $("mode").textContent=D.mode=="REAL"?"REAL MONEY":"PRACTICE MODE · no real orders";$("mode").className="mode"+(D.mode=="REAL"?" real":"");
  $("bal").textContent=b.wallet!=null?usd(b.wallet):"–";$("avail").textContent=usd(b.available);
  [["today",inc.today],["d7",inc.d7]].forEach(([k,v])=>{$(k).textContent=usd(v,1);$(k).className=cls(v)});
+ try{xferHtml(inc)}catch(e){}
  const sl=D.slots||{used:0,max:12,ideas:0,running:0,maxRunning:4};const mR=sl.maxRunning||4;$("slotTxt").textContent=sl.used+" / "+sl.max+(sl.used>=sl.max?" · FULL":"");
  $("runCnt").textContent=`▶ ${sl.running}/${mR} running`+(sl.running>=mR?" · MAX":"");$("slotCnt").textContent=`${sl.used}/${sl.max} slots`;
  const oi=(D.ideas||[]),rI=oi.filter(i=>i.status=="running"||i.status=="entering"),wI=oi.filter(i=>!(i.status=="running"||i.status=="entering")).sort((a,c)=>(c.status=="run_wait")-(a.status=="run_wait")||rk(c)-rk(a));
@@ -285,7 +290,7 @@ function hist(inc){$("stats").innerHTML=`<div><span class="label">30 days</span>
  const bt=(inc.trades||[]).slice(0,15).map(t=>({at:t.time,html:`<b>${esc(t.symbol.replace("USDT",""))}</b><span class="tag">Binance</span><span class="sp"></span><b class="${cls(t.net)}">${usd(t.net,1)}</b><span class="label">${dayl(t.time)} ${hm(t.time)}</span>`}));
  const ph=(D.history||[]).slice(0,15).map(i=>({at:i.closedAt,html:`<b>${esc(i.symbol.replace("USDT",""))}</b><span class="chip ${i.side=="LONG"?"long":"short"}" style="font-size:10px">${i.side}</span><span class="tag p">${esc(hTxt[i.status]||i.status)}</span><span class="label" style="flex:1">${esc(i.reason||"")}</span>${i.pnl!=null?`<b class="${cls(i.pnl)}">${usd(i.pnl,1)}</b>`:""}<span class="label">${hm(i.closedAt)}</span>`}));
  const all=[...bt,...ph].sort((a,c)=>new Date(c.at)-new Date(a.at)).slice(0,25);$("hist").innerHTML=all.length?all.map(x=>`<div class="it">${x.html}</div>`).join(""):'<div class="empty">No closed trades yet.</div>'}
-const aIc={confirm:"🔎",armed:"⏳",disarmed:"🗑️",new:"💡",entry:"🚀",move:"🛡️",closed:"🏁",invalid:"❌",expired:"⌛",replaced:"🔁",removed:"🗑️",too_late:"🐢",skip:"⏭️",news:"📅",close:"⚠️",error:"⛔",skipped:"⏭️",rejected:"⏭️"};
+const aIc={retest:"🔁",confirm:"🔎",armed:"⏳",disarmed:"🗑️",new:"💡",entry:"🚀",move:"🛡️",closed:"🏁",invalid:"❌",expired:"⌛",replaced:"🔁",removed:"🗑️",too_late:"🐢",skip:"⏭️",news:"📅",close:"⚠️",error:"⛔",skipped:"⏭️",rejected:"⏭️"};
 function alerts(){const a=(D.alerts||[]).filter(x=>Date.now()-new Date(x.at)<48*3600e3);$("alertList").innerHTML=a.length?a.slice(0,20).map(x=>`<div class="al"><span class="w">${hm(x.at)}<br>${dayl(x.at).split(" ").slice(0,1)}</span><span>${aIc[x.kind]||"•"} ${esc(x.text)}</span></div>`).join(""):'<div class="empty">No alerts in the last 2 days.</div>'}
 
 
@@ -312,7 +317,7 @@ function prac(){const P=D.practice;if(!P||P.error||P.enabled===false){$("pMsg").
  $("pstats").innerHTML=`<div><span class="label">Closed trades</span><b>${st.closed||0}</b></div><div><span class="label">Wins / losses</span><b><span class="up">${st.wins||0}</span> / <span class="dn">${st.losses||0}</span></b></div><div><span class="label">Win rate</span><b>${wr}</b></div>`
   +`<div><span class="label">Total</span><b class="${cls(st.pnl)}">${usd(st.pnl,1)}</b></div><div><span class="label">Avg win</span><b class="up">${st.avgWin!=null?usd(st.avgWin,1):"–"}</b></div><div><span class="label">Avg loss</span><b class="dn">${st.avgLoss!=null?usd(st.avgLoss,1):"–"}</b></div>`;
  const bg=st.byGrade||{};$("pnote").textContent=Object.keys(bg).length?"By grade: "+Object.keys(bg).map(g=>`${g} ${bg[g].wins}/${bg[g].n} won (${bg[g].pnl>0?"+":""}${(+bg[g].pnl).toFixed(2)})`).join(" · "):"Results appear here after the first practice trade closes.";
- $("pnI").textContent=wI.length;$("pideaList").innerHTML=wI.length?wI.map(i=>ideaCard(i,false)).join(""):'<div class="card empty">No practice ideas waiting. Each hourly check can add one counter-trend idea.</div>';
+ $("pnI").textContent=wI.length;$("pideaList").innerHTML=wI.length?wI.map(i=>ideaCard(i,false)).join(""):'<div class="card empty">No practice ideas waiting. Each AI check can add one counter-trend idea.</div>';
  const L=pList();$("pnR").textContent=L.length;
  $("prunList").innerHTML=L.length?L.map((t,k)=>`<div class="card"><div class="row"><div><div class="mid">${esc(t.symbol.replace("USDT",""))} <span class="muted" style="font-size:13px">USDT</span> ${gb(t.grade,t.rr)} <span class="tag pp">PAPER</span></div>${sideChip(t.side)}</div><span class="sp"></span><div style="text-align:right"><div class="big" id="pp${k}">–</div><div class="label" id="pq${k}"></div></div></div>
   <div class="kv"><div><span class="label">Entry</span><b>${pfmt(t.entry)}</b></div><div><span class="label">Now (Mark)</span><b id="pn${k}">–</b></div><div><span class="label">Since</span><b>${t.since?hm(t.since):"–"}</b></div></div>
@@ -334,7 +339,13 @@ function pLive(){const P=D&&D.practice;if(!P||!P.account)return;const a=P.accoun
 function cmpStrip(me){const C=(D&&D.compare)||[];if(!C.length)return"";
  return C.map(x=>`<div class="${x.key==me?"me":""}"><small>${esc(x.name)}${x.real?" · real":" · paper"}${x.enabled===false?" · off":""}</small><b>${x.balance!=null?usd(x.balance):"–"}</b><small>${x.trades||0} trades${x.period?" ("+esc(x.period)+")":""} · <span class="up">${x.wins||0} won</span> / <span class="dn">${x.losses||0} lost</span></small></div>`).join("")}
 const dRun=k=>(((D&&D[k])||{}).ideas||[]).filter(i=>i.status=="running");
-function waitTxt(i){if(i.status=="run_wait")return"Triggered, waiting: "+esc(String(i.waitReason||"no free place").replace(/^waiting: /,""));if(i.status=="news_wait")return"Triggered, waiting for the news window to end";
+/* 30 Nov (Rasni t215u): money moved in/out of the futures wallet that is NOT trading (grid bots, transfers) */
+function xferHtml(inc){const el=$("xfer");if(!el)return;if(!inc||!inc.transfers){el.innerHTML="";return}
+ const td=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Colombo"}),rows=inc.transfers.filter(t=>String(t.time).slice(0,10)==td);
+ const head=rows.length?`💸 Money moved today (not trades): <b class="${cls(inc.transfersToday)}">${usd(inc.transfersToday,1)}</b> (grid bots ${usd(inc.gridToday,1)}, transfers ${usd(inc.otherTransfersToday,1)})`:`💸 Money moved today (not trades): none`;
+ const list=inc.transfers.slice(0,8).map(t=>`<div>${dayl(t.time)} ${hm(t.time)} · <b class="${cls(t.amount)}">${usd(t.amount,1)}</b> · ${esc(t.label)}</div>`).join("");
+ el.innerHTML=head+(inc.transfers.length?`<details style="margin-top:4px"><summary>Last money moves (7 days: ${usd(inc.transfers7,1)}, grid bots ${usd(inc.grid7,1)})</summary>${list}</details>`:"")}
+function waitTxt(i){if(i.retest)return"🔁 Missed trigger: paper LIMIT waits at the planned entry "+pfmt(i.entry)+", cancelled if the price reaches "+pfmt(i.retest.beLvl)+" first"+(i.retest.blocked?" (last touch skipped: "+esc(i.retest.blocked)+")":"");if(i.status=="run_wait")return"Triggered, waiting: "+esc(String(i.waitReason||"no free place").replace(/^waiting: /,""));if(i.status=="news_wait")return"Triggered, waiting for the news window to end";
  if(i.filterWait)return"Triggered, waiting: "+esc(i.filterWait);if(i.enter_now)return"Enters at market now if the price is still OK";return"Waiting for its trigger ("+esc(i.triggerProgress||"0/1")+" steps done)"}
 function gradeTxt(i){return /^[ABC]$/.test(i.grade||"")?"Grade "+esc(i.grade):i.grade=="X"?"Rule-based":"No grade"}
 function deskTab(k,el){const P=D[k];if(!el)return;if(!P){el.innerHTML="";return}
@@ -355,7 +366,7 @@ function deskTab(k,el){const P=D[k];if(!el)return;if(!P){el.innerHTML="";return}
    <div class="legend" style="margin-top:8px">${st.closed?"":"Results appear here after the first paper trade closes."}</div></div></div>`;
  h+=`<h2 id="${pre}Ideas">💡 Waiting ideas <span class="n">${wI.length}</span> <span class="muted" style="text-transform:none;letter-spacing:0">(${oi.length} / ${R.max_slots} slots used)</span></h2><div class="grid">${wI.length?wI.map(i=>`<div class="card"><div class="row"><div><div class="mid">${esc(i.symbol.replace("USDT",""))} <span class="muted" style="font-size:13px">USDT</span><span class="gb g${/^[ABC]$/.test(i.grade)?i.grade:"N"}">${gradeTxt(i)}</span><span class="rrb">R:R 1:${esc(i.net_rr)}</span></div>${sideChip(i.side)}</div><span class="sp"></span><div style="text-align:right"><div class="label">now</div><b data-px="${i.symbol}">${pfmt(PX[i.symbol])}</b></div></div>
    <div class="kv"><div><span class="label">Entry</span><b>${pfmt(i.entry)}</b></div><div><span class="label">🎯 Target</span><b class="up">${pfmt(i.tp)}</b></div><div><span class="label">🛑 Stop (Mark)</span><b class="dn">${pfmt(i.sl)}</b></div></div>
-   <div class="todo${i.status!="watching"||i.filterWait?" warn":""}">${waitTxt(i)}. Valid until ${hm(i.valid_until)} (${left(i.valid_until)}).</div>${i.why?`<div class="legend" style="margin-top:6px">💬 ${esc(i.why)}</div>`:""}</div>`).join(""):`<div class="card empty">${k=="sellrallies"?"No idea waiting. Each hour the desk looks for one coin that bounced into resistance (only while BTC is falling).":"No idea waiting. Each hourly AI check can add up to 3 ideas."}</div>`}</div>`;
+   <div class="todo${i.status!="watching"||i.filterWait?" warn":""}">${waitTxt(i)}. Valid until ${hm(i.valid_until)} (${left(i.valid_until)}).</div>${i.why?`<div class="legend" style="margin-top:6px">💬 ${esc(i.why)}</div>`:""}</div>`).join(""):`<div class="card empty">${k=="sellrallies"?"No idea waiting. Each hour the desk looks for one coin that bounced into resistance (only while BTC is falling).":"No idea waiting. Each AI check (every 1.5 hours) can add up to 3 ideas."}</div>`}</div>`;
  h+=`<h2 id="${pre}Run">🏃 Open paper trades <span class="n">${rI.length}</span> <span class="muted" style="text-transform:none;letter-spacing:0">(max ${R.max_running})</span></h2><div class="grid two">${rI.length?rI.map((t,n)=>`<div class="card"><div class="row"><div><div class="mid">${esc(t.symbol.replace("USDT",""))} <span class="muted" style="font-size:13px">USDT</span> <span class="tag pp">PAPER</span></div>${sideChip(t.side)}</div><span class="sp"></span><div style="text-align:right"><div class="big" id="${pre}P${n}">–</div><div class="label">open profit</div></div></div>
    <div class="kv"><div><span class="label">Entry</span><b>${pfmt(t.fillPrice)}</b></div><div><span class="label">Now (Mark)</span><b id="${pre}N${n}">–</b></div><div><span class="label">Since</span><b>${hm(t.openedAt)}</b></div></div>
    <div class="kv" style="grid-template-columns:1fr 1fr"><div><span class="label">🎯 Take profit</span><b class="up">${pfmt(t.tp)}</b></div><div><span class="label">🛑 Stop loss (Mark)</span><b class="dn">${pfmt(t.slNow)}</b></div></div>
